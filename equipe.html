@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>LARINVEST</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+  :root{
+    --gradiente: linear-gradient(135deg,#002bff,#7a00ff);
+    --fundo:#f5f6fa;
+    --card:#fff;
+    --texto:#1f1f1f;
+    --muted:#6c757d;
+    --radius:12px;
+    --sombra:0 6px 16px rgba(0,0,0,0.06);
+    font-family:"Poppins", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--fundo);
+    color:var(--texto);
+    min-height:100vh;
+    padding:18px;
+    display:flex;
+    justify-content:center;
+  }
+  .wrap{width:100%;max-width:980px}
+  header{ text-align:center;margin-bottom:22px}
+  header h1{
+    font-size:1.6rem;
+    background:var(--gradiente);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    font-weight:700;
+  }
+
+  /* --- Layout compacto 2x2 --- */
+  .valores-compactos {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* esquerda | direita */
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .coluna {
+    display: grid;
+    grid-template-rows: 1fr 1fr; /* duas caixas na mesma coluna */
+    gap: 12px;
+  }
+
+  .mini-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: var(--sombra);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #f0f2ff;
+    min-height: 56px;
+  }
+
+  .mini-card .label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .mini-card .valor {
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: var(--gradiente);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align:right;
+    min-width:70px;
+  }
+
+  .card-grande {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: var(--sombra);
+    margin-bottom: 14px;
+  }
+
+  .link-box { display:flex; gap:10px; margin-top:10px; }
+  .link-input{
+    flex:1;
+    padding:10px 12px;
+    background:#eef1ff;
+    border-radius:10px;
+    border:1px solid #d5d9ff;
+    font-size:13px;
+    word-break:break-all;
+  }
+  .btn{
+    background:linear-gradient(135deg,#0033ff,#6e00ff);
+    color:#fff;border:none;padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:600;
+  }
+
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th{ text-align:left;padding:10px;background:linear-gradient(135deg,#002bff,#7a00ff);color:#fff }
+  td{ padding:10px;border-bottom:1px solid #eee }
+  tr:nth-child(even){ background:#fafafa }
+
+  .secao { margin-top:18px }
+
+  @media(max-width:700px){
+    .valores-compactos { grid-template-columns: 1fr; }
+    .coluna { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .mini-card { min-height:50px; }
+    header h1{ font-size:1.3rem }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1><i class="fa-solid fa-chart-line"></i> LARINVEST</h1>
+  </header>
+
+  <!-- NOVO: Valores compactos em 2 colunas (2 left / 2 right) -->
+  <div class="valores-compactos">
+    <!-- Coluna Esquerda -->
+    <div class="coluna">
+      <div class="mini-card">
+        <div class="label">Saldo Principal</div>
+        <div class="valor" id="saldoPrincipal">0</div>
+      </div>
+      <div class="mini-card">
+        <div class="label">Saldo de Bônus</div>
+        <div class="valor" id="saldoBonus">0</div>
+      </div>
+    </div>
+
+    <!-- Coluna Direita -->
+    <div class="coluna">
+      <div class="mini-card">
+        <div class="label">Ganhos creditados</div>
+        <div class="valor" id="comissaoTotal">0</div>
+      </div>
+      <div class="mini-card">
+        <div class="label">Novos ganhos</div>
+        <div class="valor" id="novasComissoes">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Link pessoal -->
+  <div class="card-grande">
+    <h2 style="font-size:0.95rem;color:#2a3cb7;margin-bottom:8px">Seu link pessoal (compartilhe)</h2>
+    <div class="link-box">
+      <div id="linkConvite" class="link-input">Carregando...</div>
+      <button class="btn" id="btnCopiar"><i class="fa-solid fa-copy"></i></button>
+    </div>
+    <p style="margin-top:10px;font-size:13px;color:var(--muted);">
+      O código <code>?ref=XXXXXX</code> contém os 6 primeiros caracteres do seu identificador.
+    </p>
+  </div>
+
+  <!-- Indicações -->
+  <div class="secao card-grande">
+    <h3 style="margin-bottom:8px;color:#2a3cb7;font-size:1rem"><i class="fa-solid fa-users"></i> Indicações — Nível 1 (30%)</h3>
+    <table id="tab1">
+      <thead><tr><th>Nome</th><th>Investido</th><th>Ganhos</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="secao card-grande">
+    <h3 style="margin-bottom:8px;color:#2a3cb7;font-size:1rem"><i class="fa-solid fa-users-line"></i> Indicações — Nível 2 (7%)</h3>
+    <table id="tab2">
+      <thead><tr><th>Nome</th><th>Investido</th><th>Ganhos</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="secao card-grande">
+    <h3 style="margin-bottom:8px;color:#2a3cb7;font-size:1rem"><i class="fa-solid fa-network-wired"></i> Indicações — Nível 3 (3%)</h3>
+    <table id="tab3">
+      <thead><tr><th>Nome</th><th>Investido</th><th>Ganhos</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Firebase compat -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCpK1eBlNJtmSylWsaNt3-m9z9hMgoqxf4",
+  authDomain: "milionariopalpites.firebaseapp.com",
+  databaseURL: "https://milionariopalpites-default-rtdb.firebaseio.com",
+  projectId: "milionariopalpites",
+  storageBucket: "milionariopalpites.appspot.com",
+  messagingSenderId: "702099362398",
+  appId: "1:702099362398:android:2050ef61e5b4efedbe9acf"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+const P1 = 0.30, P2 = 0.07, P3 = 0.03;
+let uid = null, meuCodigoCurto = null;
+
+auth.onAuthStateChanged(async user => {
+  if (!user) {
+    alert("Acesse sua conta para visualizar o painel de parceiros.");
+    window.location.href = "index.html";
+    return;
+  }
+  uid = user.uid;
+  const meuSnap = await db.ref("usuarios/" + uid).once("value");
+  const meuObj = meuSnap.val() || {};
+  meuCodigoCurto = meuObj.codigoConviteCurto || uid.substring(0,6);
+
+  document.getElementById("linkConvite").textContent =
+    window.location.origin + "/registrar.html?ref=" + meuCodigoCurto;
+
+  document.getElementById("saldoPrincipal").textContent = (meuObj.saldo || 0).toFixed(2);
+  document.getElementById("saldoBonus").textContent = (meuObj.saldo2 || 0).toFixed(2);
+
+  processarGanhos();
+});
+
+function somaInvestimentos(u){
+  let soma = 0;
+  if (!u || !u.investimentos) return 0;
+  for (const invId in u.investimentos){
+    const inv = u.investimentos[invId];
+    if (inv && typeof inv.preco === "number" && (!inv.status || inv.status === "ativo"))
+      soma += inv.preco;
+  }
+  return soma;
+}
+
+async function processarGanhos(){
+  const snap = await db.ref("usuarios").once("value");
+  const todos = snap.val() || {};
+  const listaN1 = [], listaN2 = [], listaN3 = [];
+
+  for (const k in todos){
+    const u = todos[k];
+    if (u && u.convidadoPor === meuCodigoCurto)
+      listaN1.push({ uid: k, dados: u });
+  }
+  for (const n1 of listaN1){
+    for (const k in todos){
+      const u = todos[k];
+      if (u && u.convidadoPor === n1.dados.codigoConviteCurto)
+        listaN2.push({ uid: k, dados: u });
+    }
+  }
+  for (const n2 of listaN2){
+    for (const k in todos){
+      const u = todos[k];
+      if (u && u.convidadoPor === n2.dados.codigoConviteCurto)
+        listaN3.push({ uid: k, dados: u });
+    }
+  }
+
+  renderLista('tab1', listaN1, P1);
+  renderLista('tab2', listaN2, P2);
+  renderLista('tab3', listaN3, P3);
+
+  let novosGanhos = 0;
+  let ganhosTotais = 0;
+
+  async function processarLista(lista, nivel, pct){
+    for (const item of lista){
+      const convidado = item.dados;
+      const investimentos = convidado.investimentos || {};
+      for (const invId in investimentos){
+        const inv = investimentos[invId];
+        if (!inv || typeof inv.preco !== "number" || (inv.status && inv.status !== "ativo")) continue;
+
+        const valor = inv.preco * pct;
+        const comId = `${item.uid}_${invId}`;
+        const comPath = `comissoes/${uid}/${comId}`;
+        const jaPago = await db.ref(comPath).once("value");
+        if (jaPago.exists()) continue;
+
+        await db.ref(comPath).set({
+          convidadoUid: item.uid,
+          investimentoId: invId,
+          nivel,
+          valor,
+          pagoEm: Date.now()
+        });
+
+        await db.ref(`usuarios/${uid}/saldo2`).transaction(s => (s || 0) + valor);
+        novosGanhos += valor;
+        ganhosTotais += valor;
+      }
+    }
+  }
+
+  await processarLista(listaN1, 1, P1);
+  await processarLista(listaN2, 2, P2);
+  await processarLista(listaN3, 3, P3);
+
+  const comSnap = await db.ref(`comissoes/${uid}`).once('value');
+  const todasCom = comSnap.val() || {};
+  for (const cid in todasCom) ganhosTotais += todasCom[cid].valor || 0;
+
+  const meSnap = await db.ref(`usuarios/${uid}`).once('value');
+  const me = meSnap.val() || {};
+  document.getElementById('saldoPrincipal').textContent = (me.saldo || 0).toFixed(2);
+  document.getElementById('saldoBonus').textContent = (me.saldo2 || 0).toFixed(2);
+  document.getElementById('comissaoTotal').textContent = ganhosTotais.toFixed(2);
+  document.getElementById('novasComissoes').textContent = novosGanhos.toFixed(2);
+}
+
+function renderLista(tabId, lista, pct){
+  const tbody = document.querySelector(`#${tabId} tbody`);
+  tbody.innerHTML = '';
+  for (const item of lista){
+    const u = item.dados;
+    const investido = somaInvestimentos(u);
+    const ganho = investido * pct;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${u.nome || '-'}</td>
+      <td>${(investido || 0).toFixed(2)}</td>
+      <td>${ganho.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+document.getElementById('btnCopiar').addEventListener('click', () => {
+  const texto = document.getElementById('linkConvite').textContent;
+  if (!texto) return alert('Link ainda não disponível.');
+  navigator.clipboard.writeText(texto)
+    .then(()=> alert('Link copiado com sucesso!'))
+    .catch(()=> alert('Erro ao copiar.'));
+});
+</script>
+</body>
+</html>

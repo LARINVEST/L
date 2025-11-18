@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LARINVEST</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --grad1: #4b1fff;
+  --grad2: #8a32ff;
+  --text: #ffffff;
+  --glass: rgba(255,255,255,0.12);
+  --glass-border: rgba(255,255,255,0.25);
+  --placeholder: #d0cfff;
+}
+
+/* CORREÇÃO PRINCIPAL */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100vh; /* Fixado para ocupar a tela real */
+  overflow: hidden; /* Impede a página de mexer */
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #1d0036, #26004d, #12002b);
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* CONTAINER FIXO E RESPONSIVO */
+.deposit-container {
+  width: 100%;
+  max-width: 380px;
+  max-height: 95vh; /* Evita passar do ecrã */
+  overflow-y: auto; /* Se o conteúdo for muito grande, cria scroll interno */
+  padding: 30px 25px;
+  border-radius: 22px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 0 40px rgba(0,0,0,0.35);
+}
+
+/* TÍTULO */
+.deposit-container h1 {
+  font-size: 26px;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--grad1), var(--grad2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+
+.deposit-container p {
+  font-size: 14px;
+  color: #e0dfff;
+  margin-bottom: 25px;
+}
+
+/* INPUT BOX */
+.input-box {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 14px;
+  padding: 11px 13px;
+  margin-bottom: 16px;
+}
+
+.input-box i {
+  margin-right: 10px;
+  color: var(--grad2);
+  font-size: 17px;
+}
+
+.input-box input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  color: #fff;
+}
+
+.input-box input::placeholder {
+  color: var(--placeholder);
+}
+
+/* INFO BOX */
+.info-box {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.20);
+  border-radius: 14px;
+  padding: 16px;
+  color: #f1edff;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.info-box strong {
+  color: var(--grad2);
+}
+
+/* BOTÕES */
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--grad1), var(--grad2));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: .5px;
+  margin-top: 12px;
+  transition: .25s ease;
+  box-shadow: 0px 4px 12px rgba(140, 62, 255, 0.45);
+}
+
+button:hover {
+  opacity: .85;
+  transform: translateY(-2px);
+}
+
+#verRegistros {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: none;
+}
+
+#verRegistros:hover {
+  background: rgba(255,255,255,0.18);
+  transform: none;
+}
+
+/* FOOTER */
+footer {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: #c9c6ff;
+}
+
+footer span {
+  font-weight: 700;
+  color: var(--grad2);
+}
+</style>
+</head>
+
+<body>
+  <div class="deposit-container">
+    <h1>LARINVEST</h1>
+    <p>Enviar Depósito</p>
+
+    <div class="input-box">
+      <i class="fas fa-coins"></i>
+      <input type="text" id="valor" placeholder="Montante (KZ)" inputmode="numeric" />
+    </div>
+
+    <div class="input-box">
+      <i class="fas fa-file-upload"></i>
+      <input type="file" id="comprovativo" accept="image/*,application/pdf" />
+    </div>
+
+    <div class="info-box">
+      <strong>📋 Detalhes de Pagamento:</strong><br>
+      Entidade: 10116<br>
+      Referência: 958200096<br>
+      Valor: conforme o montante indicado.<br><br>
+      ⏳ O crédito será refletido em até 5 minutos.<br>
+      📞 Suporte: whatsapp <strong>LARINVEST</strong>
+    </div>
+
+    <button id="confirmar">Depositar</button>
+    <button id="verRegistros">Meus Depósitos</button>
+
+    <footer>© <span>LARINVEST</span> 2025</footer>
+  </div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCpK1eBlNJtmSylWsaNt3-m9z9hMgoqxf4",
+  authDomain: "milionariopalpites.firebaseapp.com",
+  databaseURL: "https://milionariopalpites-default-rtdb.firebaseio.com",
+  projectId: "milionariopalpites",
+  storageBucket: "milionariopalpites.appspot.com",
+  messagingSenderId: "702099362398",
+  appId: "1:702099362398:android:2050ef61e5b4efedbe9acf"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+const auth = firebase.auth();
+const storage = firebase.storage();
+
+document.getElementById("verRegistros").addEventListener("click", () => {
+  window.location.href = "registros.html";
+});
+
+document.getElementById('confirmar').addEventListener('click', async () => {
+  const valor = document.getElementById('valor').value.trim().replace(/\./g, '');
+  const comprovativo = document.getElementById('comprovativo').files[0];
+  const user = auth.currentUser;
+
+  if (!user) return alert("Por favor, autentique-se antes de continuar.");
+  if (!valor || isNaN(valor) || valor < 5000 || valor > 50000)
+    return alert("Insira um montante válido entre 5.000 e 50.000 KZ.");
+  if (!comprovativo) return alert("Anexe o comprovativo do pagamento.");
+
+  const tiposPermitidos = ['image/jpeg', 'image/png', 'application/pdf'];
+  if (!tiposPermitidos.includes(comprovativo.type))
+    return alert("Tipo de ficheiro inválido. Envie JPG, PNG ou PDF.");
+
+  const uid = user.uid;
+
+  const userSnap = await db.ref(`usuarios/${uid}`).once('value');
+  const userData = userSnap.val();
+  const nome = userData?.nome || "Usuário";
+  const saldo = userData?.saldo || 0;
+
+  try {
+    const caminho = `comprovativos/${uid}_${Date.now()}_${comprovativo.name}`;
+    const storageRef = storage.ref(caminho);
+
+    await storageRef.put(comprovativo);
+    const comprovativoURL = await storageRef.getDownloadURL();
+
+    await db.ref('pedidos_deposito').push({
+      userId: uid,
+      nome,
+      valor: parseFloat(valor),
+      comprovativo: comprovativoURL,
+      saldo,
+      status: 'pendente',
+      timestamp: new Date().toISOString()
+    });
+
+    alert("✅ Depósito submetido com sucesso!");
+  } catch (err) {
+    console.error(err);
+    alert("❌ Erro ao enviar depósito. Tente novamente.");
+  }
+});
+</script>
+
+</body>
+</html>

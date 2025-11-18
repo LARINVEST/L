@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>LARINVEST</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --accent: #007aff;
+      --accent-gradient: linear-gradient(135deg, #ff6a00, #ee0979);
+      --text-dark: #2c2c2c;
+      --text-gray: #777;
+      font-family: 'Poppins', 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    .produtos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 15px;
+    }
+
+    .produto {
+      background: var(--card-bg);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      border: 1px solid #eaeaea;
+      transition: 0.3s;
+      padding: 15px;
+    }
+
+    .produto:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+    }
+
+    .produto h3 {
+      font-size: 17px;
+      color: #1c1c1c;
+      margin-bottom: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .produto .linha {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+      font-size: 13px;
+    }
+
+    .produto .linha span { color: var(--text-gray); }
+    .produto .linha strong { color: var(--accent); font-weight: 700; }
+
+    .produto .rodape { margin-top: 15px; }
+
+    .produto button {
+      background: var(--accent-gradient);
+      border: none;
+      color: #fff;
+      border-radius: 25px;
+      padding: 12px 0;
+      width: 100%;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .produto button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .mensagem {
+      text-align: center;
+      color: var(--accent);
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px 20px;
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+      animation: modalFade 0.4s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      border-top: 6px solid #ff6a00;
+      position: relative;
+    }
+
+    @keyframes modalFade {
+      from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal h2 { color: #ff6a00; font-size: 20px; margin-bottom: 20px; font-weight: 700; }
+    .modal .resumo { font-size: 14px; color: #555; margin-bottom: 20px; }
+    .modal .opcao {
+      border-radius: 15px;
+      padding: 15px 20px;
+      margin: 10px 0;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f0f4ff;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .modal .opcao:hover {
+      background: var(--accent-gradient);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .modal .opcao .valor { font-weight: 700; font-size: 16px; }
+    .modal .cancelar {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #eee;
+      color: #333;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+    .modal .cancelar:hover { background: #ccc; }
+
+    /* POPUP */
+    .popup-msg {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(255,255,255,0.95);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 16px;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 2000;
+      animation: fadeInPopup 0.3s ease forwards;
+    }
+
+    @keyframes fadeInPopup {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      .produtos-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    }
+  </style>
+</head>
+
+<body>
+  <h2 style="color: var(--accent-gradient); text-align:center; margin-bottom:15px;">💎 Planos Mensais</h2>
+  <div class="produtos-grid" id="produtosGrid"></div>
+  <div class="mensagem" id="mensagem"></div>
+
+  <!-- MODAL -->
+  <div class="modal-bg" id="modal-bg" onclick="fecharModalFora(event)">
+    <div class="modal" id="modal">
+      <h2>Confirme seu Investimento</h2>
+      <div id="resumo-plano" class="resumo">Resumo do plano</div>
+      <div class="opcao" id="opcao-principal">
+        <span>Saldo Principal</span>
+        <span class="valor" id="valor-principal">AOA 0</span>
+      </div>
+      <div class="opcao" id="opcao-retirada">
+        <span>Saldo de Retirada</span>
+        <span class="valor" id="valor-retirada">AOA 0</span>
+      </div>
+      <div class="cancelar" onclick="fecharModal()">Cancelar</div>
+    </div>
+  </div>
+
+  <!-- POPUP -->
+  <div class="popup-msg" id="popup-msg">✅ Investimento realizado com sucesso!</div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpK1eBlNJtmSylWsaNt3-m9z9hMgoqxf4",
+      authDomain: "milionariopalpites.firebaseapp.com",
+      databaseURL: "https://milionariopalpites-default-rtdb.firebaseio.com",
+      projectId: "milionariopalpites",
+      storageBucket: "milionariopalpites.appspot.com",
+      messagingSenderId: "702099362398",
+      appId: "1:702099362398:android:2050ef61e5b4efedbe9acf"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    let userId = null, saldo = 0, saldo2 = 0, investimentoSelecionado = null;
+
+    const planosMensais = [
+      { nome: "PRODUTO LISBOA", preco: 5000, dias: 31, total: 46500 },
+      { nome: "PRODUTO TÓQUIO", preco: 10000, dias: 31, total: 93000 },
+      { nome: "PRODUTO FRANÇA", preco: 20000, dias: 31, total: 186000 },
+      { nome: "PRODUTO NOVA YORK", preco: 40000, dias: 31, total: 372000 },
+      { nome: "PRODUTO DUBAI", preco: 80000, dias: 31, total: 744000 }
+    ];
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        userId = user.uid;
+        const refUser = db.ref('usuarios/' + userId);
+        refUser.on('value', snap => {
+          if (snap.exists()) {
+            const dados = snap.val();
+            saldo = parseFloat(dados.saldo || 0);
+            saldo2 = parseFloat(dados.saldo2 || 0);
+          }
+        });
+        mostrarPlanos();
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+
+    function mostrarPlanos() {
+      const grid = document.getElementById('produtosGrid');
+      grid.innerHTML = "";
+      planosMensais.forEach(plano => {
+        grid.innerHTML += `
+          <div class="produto">
+            <div class="conteudo">
+              <h3>${plano.nome}</h3>
+              <div class="linha"><span>Montante</span><strong>AOA ${plano.preco.toLocaleString()}</strong></div>
+              <div class="linha"><span>Ciclo</span><strong>${plano.dias} dias</strong></div>
+              <div class="linha"><span>Rendimento diário</span><strong>AOA ${(plano.total/plano.dias).toLocaleString(undefined,{maximumFractionDigits:0})}</strong></div>
+              <div class="linha"><span>Rendimento total</span><strong>AOA ${plano.total.toLocaleString()}</strong></div>
+              <div class="rodape">
+                <button onclick="abrirModal('${plano.nome}', ${plano.preco}, ${plano.dias}, ${plano.total})">Invista Agora</button>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    function abrirModal(nome, preco, dias, total) {
+      investimentoSelecionado = { nome, preco, dias, total };
+      document.getElementById('modal-bg').style.display = 'flex';
+      document.getElementById('resumo-plano').textContent = `Investir AOA ${preco.toLocaleString()} por ${dias} dias (${nome}).`;
+      document.getElementById('valor-principal').textContent = `AOA ${saldo.toLocaleString()}`;
+      document.getElementById('valor-retirada').textContent = `AOA ${saldo2.toLocaleString()}`;
+
+      document.getElementById('opcao-principal').onclick = () => comprar('saldo');
+      document.getElementById('opcao-retirada').onclick = () => comprar('saldo2');
+    }
+
+    function fecharModal() { document.getElementById('modal-bg').style.display = 'none'; }
+    function fecharModalFora(event) {
+      const modal = document.getElementById('modal');
+      if (!modal.contains(event.target)) fecharModal();
+    }
+
+    function mostrarPopup(mensagem) {
+      const popup = document.getElementById('popup-msg');
+      popup.textContent = mensagem;
+      popup.style.display = 'block';
+      setTimeout(() => { popup.style.display = 'none'; }, 3000);
+    }
+
+    function comprar(tipoSaldo) {
+      const { nome, preco, dias, total } = investimentoSelecionado;
+      const refUsuario = db.ref(`usuarios/${userId}`);
+      const lucroDiario = total / dias;
+      const agora = Date.now();
+
+      let saldoAtual = tipoSaldo === 'saldo' ? saldo : saldo2;
+      if (saldoAtual < preco) { alert("Saldo insuficiente nesta opção."); return; }
+
+      saldoAtual -= preco;
+
+      const investimento = {
+        nome, // <- nome do plano correto
+        preco, dias, total, lucroDiario,
+        inicio: agora,
+        ultimoPagamento: agora,
+        diasPagos: 0,
+        status: "ativo",
+        tipoSaldo,
+        categoria: "fundo",
+        timestamp: new Date().toLocaleString("pt-PT")
+      };
+
+      refUsuario.child('investimentos').push(investimento).then(() => {
+        refUsuario.child(tipoSaldo).set(saldoAtual);
+        mostrarPopup("✅ Investimento realizado com sucesso!");
+        fecharModal();
+      }).catch(err => {
+        console.error(err);
+        mostrarPopup("❌ Erro ao investir.");
+      });
+    }
+  </script>
+</body>
+</html>

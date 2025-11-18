@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARINVEST</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --azul: #1e88e5;
+      --branco: #ffffff;
+      --cinza: #f6f6f9;
+      --texto: #333333;
+      --radius: 16px;
+      --sombra: 0 4px 12px rgba(0,0,0,0.1);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--cinza);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 100px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin-top: 0;
+      padding: 0 16px;
+    }
+
+    /* CABEÇALHO COM IMAGEM */
+    .header-image {
+      width: 100%;
+      height: 180px;
+      border-radius: var(--radius);
+      background: url('https://images.unsplash.com/photo-1593642532973-d31b6557fa68?fit=crop&w=800&q=80') no-repeat center center;
+      background-size: cover;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .user-info {
+      position: absolute;
+      bottom: 10px;
+      left: 20px;
+      background: rgba(255,255,255,0.9);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: var(--sombra);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-info span {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .saldos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .saldo-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .saldo-card:hover { transform: translateY(-3px); }
+
+    .saldo-card strong {
+      font-size: 18px;
+      color: var(--azul);
+    }
+
+    .saldo-card span {
+      display: block;
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+
+    /* BOTÕES SIMPLES */
+    .acoes {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      flex: 1;
+      background: var(--branco);
+      color: var(--azul);
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: var(--radius);
+      border: 2px solid var(--azul);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+      transition: 0.3s;
+      gap: 6px;
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--azul);
+    }
+
+    .btn:hover {
+      background: var(--azul);
+      color: var(--branco);
+    }
+
+    .btn:hover svg {
+      fill: var(--branco);
+    }
+
+    /* NOVA INFO BOX */
+    .info-box {
+      background: var(--branco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      padding: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 80px;
+    }
+
+    .info-box h3 { color: var(--azul); margin-bottom: 8px; }
+    .info-box ul { margin-left: 20px; list-style: disc; }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: var(--branco);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      border-top: 2px solid #eee;
+      z-index: 100;
+    }
+
+    .rodape-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 12px;
+      color: var(--azul);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rodape-item svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--azul);
+      margin-bottom: 3px;
+    }
+
+    /* BOTÃO INVESTIR DESTACADO */
+    .investir-btn-container {
+      position: absolute;
+      top: -35px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+    }
+
+    .investir-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--azul);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      transition: 0.3s;
+      border: 3px solid var(--branco);
+      margin-bottom: 4px;
+    }
+
+    .investir-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: #fff;
+    }
+
+    .investir-btn:hover {
+      transform: translateY(-5px);
+      background: #1565c0;
+    }
+
+    .investir-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--azul);
+    }
+
+    /* POPUP AJUDA */
+    .ajuda-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .ajuda-box {
+      width: 80%;
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: var(--sombra);
+    }
+
+    .ajuda-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .ajuda-btn.whats { background: #25d366; }
+    .ajuda-btn.grupo { background: #0a7cff; }
+
+    .ajuda-fechar {
+      margin-top: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="header-image">
+      <div class="user-info">
+        <span id="userName">Usuário</span>
+        <span id="userId">ID: ---</span>
+      </div>
+    </div>
+
+    <!-- SALDOS -->
+    <div class="saldos-grid">
+      <div class="saldo-card">
+        <strong id="ganhoTotal">0,00 KZ</strong>
+        <span>Depósito Aprovado</span>
+      </div>
+      <div class="saldo-card">
+        <strong id="retiradaTotal">0,00 KZ</strong>
+        <span>Valor de Retirada</span>
+      </div>
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="acoes">
+      <button class="btn btn-deposito" onclick="window.location.href='depositos.html'">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm1 14h-2v-2H9v-2h2V9h2v2h2v2h-2z"/></svg>
+        Depósito
+      </button>
+
+      <button class="btn btn-saque" onclick="window.location.href='saque.html'">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm-1 14h2v-2h2v-2h-2V9h-2v2H9v2h2z"/></svg>
+        Saque
+      </button>
+    </div>
+
+    <!-- TEXTO -->
+    <div class="info-box">
+      <h3>Centro de Investimentos</h3>
+      <p>A <strong>LARINVEST</strong> opera como uma plataforma moderna de gestão financeira, focada em crescimento sustentável, segurança e acessibilidade para todos os investidores.</p>
+      <ul>
+        <li><strong>Operações auditadas:</strong> total transparência em depósitos, rendimentos e retiradas.</li>
+        <li><strong>Planos inteligentes:</strong> retornos consistentes com ciclos claros e objetivos.</li>
+        <li><strong>Sistema automatizado:</strong> processamento digital de saldos e rendimentos.</li>
+        <li><strong>Programa de parceria:</strong> comissões automáticas para expansão de rendimentos.</li>
+        <li><strong>Suporte dedicado:</strong> atendimento rápido via WhatsApp todos os dias.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- POPUP AJUDA -->
+  <div id="popupAjuda" class="ajuda-overlay">
+    <div class="ajuda-box">
+      <h3>Centro de Ajuda</h3>
+
+      <button class="ajuda-btn whats"
+        onclick="window.open('https://wa.me/244958200096?text=Olá,+Ivone,+preciso+de+ajuda','_blank')">
+        Falar com a Ivone Gerente 🌐
+      </button>
+
+      <button class="ajuda-btn grupo"
+        onclick="window.open('https://chat.whatsapp.com/EERIl7mpEDj4DFdfCksKkD','_blank')">
+        Grupo do WhatsApp
+      </button>
+
+      <div class="ajuda-fechar" onclick="fecharAjuda()">Fechar</div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer>
+    <div class="rodape-item" onclick="window.location.href='home.html'">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Home</span>
+    </div>
+
+    <div class="rodape-item" onclick="window.location.href='ativos.html'">
+      <svg viewBox="0 0 24 24"><path d="M3 17h18v2H3v-2zM3 12h18v2H3v-2zM3 7h18v2H3V7z"/></svg>
+      <span>Ativos</span>
+    </div>
+
+    <div class="investir-btn-container" onclick="window.location.href='investir.html'">
+      <div class="investir-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 2 L5 20 L12 15 L19 20 Z"/></svg>
+      </div>
+      <span class="investir-label">Investir</span>
+    </div>
+
+    <div class="rodape-item" onclick="window.location.href='equipe.html'">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.67 0 8 1.34 8 4v4H4v-4c0-2.66 5.33-4 8-4zM12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
+      <span>Equipe</span>
+    </div>
+
+    <div class="rodape-item" onclick="abrirAjuda()">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4v16l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+      <span>Ajuda</span>
+    </div>
+  </footer>
+
+  <script>
+    function abrirAjuda() {
+      document.getElementById("popupAjuda").style.display = "flex";
+    }
+    function fecharAjuda() {
+      document.getElementById("popupAjuda").style.display = "none";
+    }
+  </script>
+
+  <!-- FIREBASE -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpK1eBlNJtmSylWsaNt3-m9z9hMgoqxf4",
+      authDomain: "milionariopalpites.firebaseapp.com",
+      databaseURL: "https://milionariopalpites-default-rtdb.firebaseio.com",
+      projectId: "milionariopalpites",
+      storageBucket: "milionariopalpites.appspot.com",
+      messagingSenderId: "702099362398",
+      appId: "1:702099362398:android:2050ef61e5b4efedbe9acf"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        const uid = user.uid;
+        db.ref("usuarios/" + uid).on("value", snap => {
+          if (snap.exists()) {
+            const dados = snap.val();
+            document.getElementById("userName").textContent = dados.nome || "Usuário";
+            document.getElementById("userId").textContent = "ID: " + uid.substring(0, 6);
+            document.getElementById("ganhoTotal").textContent = `${parseFloat(dados.saldo || 0).toFixed(2)} KZ`;
+            document.getElementById("retiradaTotal").textContent = `${parseFloat(dados.saldo2 || 0).toFixed(2)} KZ`;
+          }
+        });
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+  </script>
+
+</body>
+</html>
